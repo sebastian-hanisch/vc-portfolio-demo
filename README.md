@@ -79,3 +79,7 @@ Erwartungswert.
   `vc_presets.py`, `vc_constants.py` - Auswertung, Charts, PDF-Export, UI-Bausteine,
   Presets/Permalink, Konstanten.
 - `tests/` - pytest-Suite.
+
+---
+
+Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). Mehr zu den Demos: [Interaktive Demos](https://sebastianhanisch.net/demos.html).

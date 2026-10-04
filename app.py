@@ -105,13 +105,13 @@ Herleitung im Expander "📐 Mathematische Formulierung".
 
 st.caption("🎯 Schnellstart – ein Beispielszenario laden:")
 PRESET_HELP = {
-    "Ausgewogener Fonds": "Normale Ticketgrößen relativ zum Fondsvolumen - Diversifizierung hilft spürbar, "
-    "aber nicht dramatisch.",
+    "Ausgewogener Fonds": "Normale Ticketgrößen relativ zum Fondsvolumen - die Sektor-Obergrenze greift, ändert "
+    "aber weder den erwarteten Wert noch die Verlustwahrscheinlichkeit nennenswert.",
     "Wenige, große Wetten": "Große Tickets, kleiner Dealflow - ohne Sektor-Obergrenze konzentriert sich das "
     "Budget schnell in 1-2 Sektoren. Größter Unterschied zwischen EV-Greedy und diversifiziertem Portfolio.",
     "Breiter Streuungsfonds": "Viele kleine Tickets - selbst ohne Diversifizierungs-Grenze verteilt sich das "
     "Budget von selbst über viele Deals und Sektoren.",
-    "Später-Phase-Fonds": "Series-A-lastig: geringere Ausfallwahrscheinlichkeit, kleinere Homeruns - deutlich "
+    "Später-Phase-Fonds": "Spätphasen-Parameter: geringere Ausfallwahrscheinlichkeit, kleinere Homeruns - deutlich "
     "weniger Power-Law-Charakter als ein Frühphasen-Fonds.",
 }
 preset_cols = st.columns(len(C.PRESETS))
@@ -460,6 +460,6 @@ st.markdown("---")
 
 st.caption(
     "Diese Demo ist Teil des Portfolios von [Sebastian Hanisch](https://sebastianhanisch.net) – "
-    "Operations Research und Machine Learning. Interesse an einer maßgeschneiderten Lösung für "
-    "Ihr Unternehmen? [Kontakt aufnehmen](https://sebastianhanisch.net/kontakt.html)"
+    "Operations Research und Machine Learning ([Über mich](https://sebastianhanisch.net/ueber-mich.html)). "
+    "Mehr zu den Demos: [Interaktive Demos](https://sebastianhanisch.net/demos.html)."
 )
