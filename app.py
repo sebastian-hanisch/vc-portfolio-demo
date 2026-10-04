@@ -232,8 +232,7 @@ st.markdown(
 Kernfrage dieser Demo: Startup-Renditen sind extrem **schief verteilt** (Power Law) - die meisten
 Deals scheitern total, wenige liefern das 10- bis 100-fache. Ein Portfolio, das NUR den
 Erwartungswert maximiert und Sektor-Konzentration ignoriert, kann trotzdem ein sehr ähnliches
-erwartetes Ergebnis wie ein diversifiziertes Portfolio erzielen - aber mit einer ganz anderen
-**Verlustwahrscheinlichkeit**. Das lässt sich nicht am Erwartungswert allein ablesen, sondern nur
+erwartetes Ergebnis wie ein diversifiziertes Portfolio erzielen - aber mit einer **anderen Verlustwahrscheinlichkeit** (wie groß der Unterschied ausfällt, hängt vom Szenario ab; in den Presets sind es nur wenige Prozentpunkte). Das lässt sich nicht am Erwartungswert allein ablesen, sondern nur
 über eine **Monte-Carlo-Simulation** der tatsächlichen Ausgänge - hier live für Ihre aktuelle
 Konfiguration geprüft, nicht nur behauptet.
 """
