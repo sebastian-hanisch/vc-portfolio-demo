@@ -108,7 +108,7 @@ PRESET_HELP = {
     "Ausgewogener Fonds": "Normale Ticketgrößen relativ zum Fondsvolumen - die Sektor-Obergrenze greift, ändert "
     "aber weder den erwarteten Wert noch die Verlustwahrscheinlichkeit nennenswert.",
     "Wenige, große Wetten": "Große Tickets, kleiner Dealflow - ohne Sektor-Obergrenze konzentriert sich das "
-    "Budget schnell in 1-2 Sektoren. Größter Unterschied zwischen EV-Greedy und diversifiziertem Portfolio.",
+    "Budget schnell in 1-2 Sektoren. Größter Unterschied im erwarteten Wert zwischen EV-Greedy und diversifiziertem Portfolio.",
     "Breiter Streuungsfonds": "Viele kleine Tickets - selbst ohne Diversifizierungs-Grenze verteilt sich das "
     "Budget von selbst über viele Deals und Sektoren.",
     "Später-Phase-Fonds": "Spätphasen-Parameter: geringere Ausfallwahrscheinlichkeit, kleinere Homeruns - deutlich "
@@ -281,6 +281,12 @@ elif loss_delta < -0.01:
         f"📉 Diversifizierung senkt die Verlustwahrscheinlichkeit um **{-loss_delta * 100:.1f} Prozentpunkte**, "
         f"kostet dafür {ev_gap:.2f} Mio. € erwarteten Wert gegenüber der reinen EV-Maximierung."
     )
+elif abs(ev_gap) >= 0.25:
+    st.info(
+        f"Hier bringt die Sektor-Obergrenze keinen nennenswerten Vorteil beim Verlustrisiko "
+        f"({loss_delta * 100:+.1f} Prozentpunkte Verlustwahrscheinlichkeit ggü. nur Erwartungswert); der erwartete "
+        f"Wert unterscheidet sich um {ev_gap:+.2f} Mio. € (reine EV-Auswahl minus diversifiziertes Portfolio)."
+    )
 else:
     st.info(
         "Bei dieser Konfiguration unterscheiden sich Verlustwahrscheinlichkeit und Erwartungswert beider "
@@ -435,11 +441,11 @@ $$
 $$
 
 Gelöst mit Google OR-Tools (`pywraplp`, SCIP-Backend) in
-[vc_reference_solver.py](vc_reference_solver.py), auf 4 Sekunden Rechenzeit begrenzt - bei
+`vc_reference_solver.py`, auf 4 Sekunden Rechenzeit begrenzt - bei
 den hier relevanten Größenordnungen (<=60 Binärvariablen, wenige Sektor-Nebenbedingungen)
 praktisch immer sofort bewiesen optimal.
 
-**Stochastische Ergänzung** (Monte Carlo, [vc_simulation.py](vc_simulation.py)): je Deal $i$
+**Stochastische Ergänzung** (Monte Carlo, `vc_simulation.py`): je Deal $i$
 und Simulationslauf $r$ wird ein Ausgang $o_{i,r} \\in \\{0,\\, m_i^{mod},\\, m_i^{hr}\\}$ gemäß
 $(p_i^{fail}, p_i^{mod}, p_i^{hr})$ gezogen - unabhängig über Deals und Läufe. Das simulierte
 Portfolio-Multiple je Lauf ist

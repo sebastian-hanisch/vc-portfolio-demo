@@ -123,7 +123,9 @@ def swap_polish(deals, selected, budget, sector_cap, max_rounds=5):
                 trial_remaining = remaining + out_deal.ticket - in_deal.ticket
                 trial_sector_invested = dict(sector_invested)
                 trial_sector_invested[out_deal.sector] = trial_sector_invested.get(out_deal.sector, 0.0) - out_deal.ticket
-                if not _fits(in_deal.ticket, in_deal.sector, trial_remaining, trial_sector_invested, sector_cap):
+                # Budget nach dem Rausnehmen von out_deal (vor dem Einsetzen von in_deal) - _fits zieht
+                # das neue Ticket selbst ab; trial_remaining würde es doppelt zählen.
+                if not _fits(in_deal.ticket, in_deal.sector, remaining + out_deal.ticket, trial_sector_invested, sector_cap):
                     continue
                 selected.discard(out_idx)
                 selected.add(in_deal.index)

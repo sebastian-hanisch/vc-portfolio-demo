@@ -36,8 +36,8 @@ Vier Verfahren stehen nebeneinander:
   der Seitenleiste), nicht automatisch bei jeder Regler-Änderung - dient nur als Cross-Check,
   nicht für das primäre (immer schnelle) Heuristik-Ergebnis.
 
-Zusätzlich wird ein **undiversifiziertes** Vergleichsportfolio (reine
-EV-Maximierung, keine Sektor-Obergrenze) berechnet und beiden Portfolios eine
+Zusätzlich wird ein **undiversifiziertes** Vergleichsportfolio (Greedy
+nach erwartetem Multiple, nur budgetbeschränkt, keine Sektor-Obergrenze) berechnet und beiden Portfolios eine
 Monte-Carlo-Simulation (8.000 Läufe) der tatsächlichen Ergebnisverteilung gegenübergestellt
 - der Kernvergleich der Demo (Abschnitt "📐 Warum reicht Erwartungswert-Maximierung bei
 Startups nicht?").
