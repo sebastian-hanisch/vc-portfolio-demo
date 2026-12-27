@@ -96,7 +96,7 @@ st.markdown(
 Ein VC-Fonds hat ein festes Budget und einen Dealflow aus Startups mit sehr unterschiedlichen
 **Ausfall-, Erfolgs- und Homerun-Wahrscheinlichkeiten**. Welche Deals passen bei welcher
 **Sektor-Diversifizierung** am besten ins Portfolio - und warum reicht reine
-**Erwartungswert-Maximierung** bei so schiefen Power-Law-Renditen nicht aus? Wie das
+**Erwartungswert-Maximierung** bei so schief verteilten Renditen nicht aus? Wie das
 deterministische Auswahlmodell und die ergänzende **Monte-Carlo-Simulation** im Detail
 funktionieren, steht im Expander "Wie funktioniert diese Demo?" weiter unten, die formale
 Herleitung im Expander "📐 Mathematische Formulierung".
@@ -105,14 +105,15 @@ Herleitung im Expander "📐 Mathematische Formulierung".
 
 st.caption("🎯 Schnellstart – ein Beispielszenario laden:")
 PRESET_HELP = {
-    "Ausgewogener Fonds": "Normale Ticketgrößen relativ zum Fondsvolumen - die Sektor-Obergrenze greift, ändert "
-    "aber weder den erwarteten Wert noch die Verlustwahrscheinlichkeit nennenswert.",
-    "Wenige, große Wetten": "Große Tickets, kleiner Dealflow - ohne Sektor-Obergrenze konzentriert sich das "
-    "Budget schnell in 1-2 Sektoren. Größter Unterschied im erwarteten Wert zwischen EV-Greedy und diversifiziertem Portfolio.",
-    "Breiter Streuungsfonds": "Viele kleine Tickets - selbst ohne Diversifizierungs-Grenze verteilt sich das "
-    "Budget von selbst über viele Deals und Sektoren.",
-    "Später-Phase-Fonds": "Spätphasen-Parameter: geringere Ausfallwahrscheinlichkeit, kleinere Homeruns - deutlich "
-    "weniger Power-Law-Charakter als ein Frühphasen-Fonds.",
+    "Ausgewogener Fonds": "Normale Ticketgrößen relativ zum Fondsvolumen - die Sektor-Obergrenze greift; in diesem "
+    "Szenario liegen mit und ohne Obergrenze der erwartete Wert 0,36 Mio. € und die simulierte "
+    "Verlustwahrscheinlichkeit 1,5 Prozentpunkte auseinander.",
+    "Wenige, große Wetten": "Große Tickets, kleiner Dealflow - ohne Sektor-Obergrenze belegt die gierige Auswahl hier "
+    "3 Sektoren (angezeigtes Portfolio: 4) und hat 3,68 Mio. € mehr erwarteten Wert, der größte Abstand unter den vier Presets.",
+    "Breiter Streuungsfonds": "Viele kleine Tickets - der ganze Dealflow kostet 10,42 Mio. € bei 10 Mio. € Budget, es "
+    "gibt kaum etwas auszuwählen; auch ohne Obergrenze verteilt sich das Geld auf alle 6 Sektoren.",
+    "Später-Phase-Fonds": "Spätphasen-Parameter: geringere Basis-Ausfallwahrscheinlichkeit, kleinere Homeruns - die "
+    "Renditen sind weniger schief verteilt als in den anderen Presets.",
 }
 preset_cols = st.columns(len(C.PRESETS))
 for i, name in enumerate(C.PRESETS.keys()):
@@ -229,12 +230,15 @@ st.markdown("---")
 st.subheader("📐 Warum reicht Erwartungswert-Maximierung bei Startups nicht?")
 st.markdown(
     """
-Kernfrage dieser Demo: Startup-Renditen sind extrem **schief verteilt** (Power Law) - die meisten
-Deals scheitern total, wenige liefern das 10- bis 100-fache. Ein Portfolio, das NUR den
-Erwartungswert maximiert und Sektor-Konzentration ignoriert, kann trotzdem ein sehr ähnliches
-erwartetes Ergebnis wie ein diversifiziertes Portfolio erzielen - aber mit einer **anderen Verlustwahrscheinlichkeit** (wie groß der Unterschied ausfällt, hängt vom Szenario ab; in den Presets sind es nur wenige Prozentpunkte). Das lässt sich nicht am Erwartungswert allein ablesen, sondern nur
-über eine **Monte-Carlo-Simulation** der tatsächlichen Ausgänge - hier live für Ihre aktuelle
-Konfiguration geprüft, nicht nur behauptet.
+Kernfrage dieser Demo: Startup-Renditen sind sehr **schief verteilt** - die meisten Deals scheitern
+total, wenige liefern ein Vielfaches des Einsatzes (hier je Deal drei Ausgänge mit begrenztem Multiple,
+kein Potenzgesetz). Am Erwartungswert allein lässt sich nicht ablesen, wie oft am Ende Geld fehlt; das
+zeigt eine **Monte-Carlo-Simulation** der Ausgänge, hier live für Ihre Konfiguration. Verglichen wird das
+angezeigte Portfolio (mit Sektor-Obergrenze) mit „Nur Erwartungswert“: einer gierigen Auswahl nach
+erwartetem Multiple ohne diese Grenze (trotz des Namens nicht das Maximum). **In diesem Modell scheitert
+jeder Deal unabhängig, der Sektor geht in keine Wahrscheinlichkeit ein:** ein Unterschied beim
+Verlustrisiko kommt aus der anderen Deal-Auswahl, nicht daraus, dass Firmen einer Branche gemeinsam
+ausfallen könnten. In den vier Presets sind es höchstens 1,5 Prozentpunkte.
 """
 )
 
@@ -265,34 +269,55 @@ core_col3.metric(
 st.caption(
     f"Vergleichsportfolio 'Nur Erwartungswert (ohne Streuung)': {eval_ev_only['expected_value']:.2f} Mio. € "
     f"erwarteter Wert, {sim_ev_only['p_loss'] * 100:.1f}% Verlustwahrscheinlichkeit, "
-    f"{sim_ev_only['var5_multiple']:.2f}x 5%-Schlechtfall-Multiple ({C.N_SIMULATIONS:,} Simulationsläufe)."
+    f"{sim_ev_only['var5_multiple']:.2f}x 5%-Schlechtfall-Multiple ({C.N_SIMULATIONS:,} Simulationsläufe). "
+    "Beide Portfolios werden nicht unbedingt mit denselben Zufallsausgängen je Deal simuliert: Unterschiede von ein "
+    "bis zwei Prozentpunkten können Zufall sein (Standardfehler der Differenz höchstens rund 0,8 Punkte)."
 )
 
 ev_gap = eval_ev_only["expected_value"] - best["expected_value"]
-if loss_delta < -0.01 and ev_gap < 0.25:
+p_vergleich = f"{sim_ev_only['p_loss'] * 100:.1f}% → {sim_best['p_loss'] * 100:.1f}%"
+nur_auswahl = (
+    "Im Modell scheitert jeder Deal unabhängig: der Unterschied kommt aus der anderen Deal-Auswahl, "
+    "nicht daraus, dass Firmen einer Branche gemeinsam ausfallen könnten."
+)
+if eval_ev_only["selected_indices"] == best["selected_indices"]:
+    st.info(
+        "Das angezeigte Portfolio und die gierige Auswahl ohne Sektor-Obergrenze bestehen aus denselben Deals: "
+        "Verlustwahrscheinlichkeit und erwarteter Wert sind gleich."
+    )
+elif loss_delta < -0.01 and abs(ev_gap) < 0.25:
     st.success(
-        f"✅ Bei ähnlichem erwarteten Wert (Differenz nur {ev_gap:.2f} Mio. €) senkt die Sektor-"
-        f"Diversifizierung die Verlustwahrscheinlichkeit um **{-loss_delta * 100:.1f} Prozentpunkte** "
-        f"({sim_ev_only['p_loss'] * 100:.1f}% → {sim_best['p_loss'] * 100:.1f}%) - Power-Law-Risiko wird "
-        f"eingedämmt, ohne im Erwartungswert nennenswert zu verlieren."
+        f"✅ Bei ähnlichem erwarteten Wert (Differenz {abs(ev_gap):.2f} Mio. €) hat das angezeigte Portfolio mit "
+        f"Sektor-Obergrenze eine um **{-loss_delta * 100:.1f} Prozentpunkte** niedrigere Verlustwahrscheinlichkeit "
+        f"als die gierige Auswahl ohne Obergrenze ({p_vergleich}). {nur_auswahl}"
+    )
+elif loss_delta < -0.01 and ev_gap >= 0.25:
+    st.info(
+        f"📉 Das angezeigte Portfolio hat eine um **{-loss_delta * 100:.1f} Prozentpunkte** niedrigere "
+        f"Verlustwahrscheinlichkeit ({p_vergleich}), aber {ev_gap:.2f} Mio. € weniger erwarteten Wert als die "
+        f"gierige Auswahl ohne Sektor-Obergrenze. {nur_auswahl}"
     )
 elif loss_delta < -0.01:
     st.info(
-        f"📉 Diversifizierung senkt die Verlustwahrscheinlichkeit um **{-loss_delta * 100:.1f} Prozentpunkte**, "
-        f"kostet dafür {ev_gap:.2f} Mio. € erwarteten Wert gegenüber der reinen EV-Maximierung."
-    )
-elif abs(ev_gap) >= 0.25:
-    st.info(
-        f"Hier bringt die Sektor-Obergrenze keinen nennenswerten Vorteil beim Verlustrisiko "
-        f"({loss_delta * 100:+.1f} Prozentpunkte Verlustwahrscheinlichkeit ggü. nur Erwartungswert); der erwartete "
-        f"Wert unterscheidet sich um {ev_gap:+.2f} Mio. € (reine EV-Auswahl minus diversifiziertes Portfolio)."
+        f"📉 Das angezeigte Portfolio hat eine um **{-loss_delta * 100:.1f} Prozentpunkte** niedrigere "
+        f"Verlustwahrscheinlichkeit ({p_vergleich}) und zugleich einen um {-ev_gap:.2f} Mio. € höheren erwarteten "
+        f"Wert als die gierige Auswahl ohne Sektor-Obergrenze. {nur_auswahl}"
     )
 else:
-    st.info(
-        "Bei dieser Konfiguration unterscheiden sich Verlustwahrscheinlichkeit und Erwartungswert beider "
-        "Portfolios kaum - die Sektor-Obergrenze greift hier faktisch kaum ein (z.B. weil die Tickets ohnehin "
-        "klein gegenüber dem Fondsvolumen sind)."
+    ev_text = (
+        f"der erwartete Wert des angezeigten Portfolios ist {abs(ev_gap):.2f} Mio. € "
+        f"{'niedriger' if ev_gap > 0 else 'höher'}"
     )
+    if loss_delta > 0.01:
+        st.info(
+            f"⚠️ Das angezeigte Portfolio hat eine um **{loss_delta * 100:.1f} Prozentpunkte höhere** "
+            f"Verlustwahrscheinlichkeit als die gierige Auswahl ohne Sektor-Obergrenze ({p_vergleich}); {ev_text}. "
+            f"{nur_auswahl}"
+        )
+    else:
+        st.info(
+            f"Beim Verlustrisiko liegen beide Portfolios höchstens 1 Prozentpunkt auseinander ({p_vergleich}); {ev_text}."
+        )
 
 st.plotly_chart(
     build_simulation_histogram(sim_best["samples"], best["label"], sim_ev_only["samples"], eval_ev_only["label"]),
@@ -387,9 +412,9 @@ with st.expander("Wie funktioniert diese Demo?"):
 Ein VC-Fonds sieht in einer Runde $n$ Startup-Deals. Jeder Deal verlangt ein festes **Ticket**
 (alles-oder-nichts, keine Teilinvestition) und gehört zu einem **Sektor** sowie einer **Phase**
 (Pre-Seed / Seed / Series A). Frühere Phasen scheitern häufiger, liefern im Erfolgsfall aber
-größere Multiples - genau der Effekt, der Startup-Renditen zu einer **Power-Law-Verteilung**
-macht: die meisten Ausgänge sind Totalausfälle, wenige sind Homeruns mit dem 10- bis 100-fachen
-Einsatz.
+größere Homerun-Multiples - so werden die Renditen **schief verteilt**: die meisten Ausgänge sind
+Totalausfälle, wenige sind Homeruns mit einem Vielfachen des Einsatzes. Jeder Deal wird unabhängig
+gezogen, der Sektor geht in keine Wahrscheinlichkeit ein.
 
 Das Fondsbudget ist begrenzt, zusätzlich gilt eine **Sektor-Obergrenze** (maximal X% des
 Fondsvolumens je Sektor) - eine klassische Diversifizierungsregel. Gesucht ist die Deal-Auswahl,
@@ -401,17 +426,18 @@ ganzzahliges Programm):
 
 - **EV-Greedy (diversifiziert)**: sortiert Deals nach erwartetem Multiple, nimmt jeden Deal, der
   noch ins Budget UND die Sektor-Obergrenze passt.
-- **Sektor-Rotation**: rotiert über die Sektoren und nimmt je Runde den besten noch passenden
-  Deal des jeweils aussichtsreichsten Sektors - streut von sich aus, unabhängig vom Greedy-Ranking.
+- **Sektor-Rotation**: rotiert über die Sektoren und nimmt je Runde aus jedem Sektor den besten noch
+  passenden Deal (die Sektoren in der Reihenfolge ihres besten verbleibenden Deals) - streut von sich
+  aus, unabhängig vom Greedy-Ranking.
 - **Greedy + Politur**: startet bei der besseren der beiden obigen Lösungen, füllt freie
   Restkapazität auf und sucht anschließend paarweise Tauschzüge (ein Deal raus, ein besserer
   rein) - nachweislich nie schlechter als sein Startpunkt.
 
-Zusätzlich wird **ohne** Sektor-Obergrenze ein rein erwartungswert-maximierendes Portfolio
-("Nur Erwartungswert") berechnet - der Kontrastfall für den Abschnitt oben. Eine
+Zusätzlich wird **ohne** Sektor-Obergrenze eine gierige Auswahl nach erwartetem Multiple
+("Nur Erwartungswert", trotz des Namens nicht das Maximum) berechnet - der Kontrastfall für den Abschnitt oben. Eine
 **Monte-Carlo-Simulation** (viele zufällige Ausgänge je Deal, gemäß seiner eigenen Ausfall-/
 Erfolgs-/Homerun-Wahrscheinlichkeiten) zeigt, wie sich die tatsächliche Ergebnisverteilung -
-nicht nur ihr Mittelwert - zwischen diversifiziertem und undiversifiziertem Portfolio
+nicht nur ihr Mittelwert - zwischen dem Portfolio mit und der Auswahl ohne Obergrenze
 unterscheidet.
         """
     )
@@ -454,7 +480,7 @@ $$
 M_r = \\frac{\\sum_i t_i\\, x_i\\, o_{i,r}}{\\sum_i t_i\\, x_i}.
 $$
 
-Für viele Läufe konvergiert $\\mathbb{E}[M_r]$ gegen den analytischen Erwartungswert des
+Für viele Läufe konvergiert der Mittelwert der $M_r$ gegen den analytischen Erwartungswert des
 deterministischen Modells (Gesetz der großen Zahlen) - die Simulation liefert zusätzlich die
 gesamte Verteilung, insbesondere die Verlustwahrscheinlichkeit $P(M_r < 1)$ und untere
 Perzentile, die das deterministische Modell allein nicht sichtbar macht.
