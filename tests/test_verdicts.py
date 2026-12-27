@@ -71,3 +71,19 @@ def test_numbers_in_preset_help_texts_and_core_section():
     assert max(v, key=lambda n: abs(v[n]["ev_gap"])) == "Wenige, große Wetten"
     assert (round(v["Breiter Streuungsfonds"]["dealflow"], 2), v["Breiter Streuungsfonds"]["sectors"][0]) == (10.42, 6)
     assert max(round(abs(x["loss_points"]), 1) for x in v.values()) == 1.5
+
+
+def _spread_over_dealflow(name):
+    """Standardabweichung durch Mittelwert des Multiples eines zufällig gegriffenen Deals (exakt, ohne Ziehung)."""
+    p = C.PRESETS[name]
+    deals = generate_deals(p["n_deals"], p["seed"], p["ticket_min"], p["ticket_max"], p["p_fail_base"], p["p_homerun_base"], p["moderate_multiple"], p["homerun_multiple"])
+    outcomes = [(x, q / len(deals)) for d in deals for x, q in ((0.0, d.p_fail), (d.moderate_multiple, d.p_moderate), (d.homerun_multiple, d.p_homerun))]
+    mean = sum(x * q for x, q in outcomes)
+    return sum((x - mean) ** 2 * q for x, q in outcomes) ** 0.5 / mean
+
+
+def test_spread_named_in_the_later_stage_preset_help():
+    """Genannt wird die Streuung, nicht die Schiefe (die ist über den Dealflow nicht kleiner als in allen anderen Presets)."""
+    spread = {name: _spread_over_dealflow(name) for name in C.PRESETS}
+    later = spread.pop("Später-Phase-Fonds")
+    assert (round(later, 2), round(min(spread.values()), 2), round(max(spread.values()), 2)) == (1.81, 3.71, 3.91)

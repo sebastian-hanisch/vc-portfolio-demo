@@ -112,8 +112,9 @@ PRESET_HELP = {
     "3 Sektoren (angezeigtes Portfolio: 4) und hat 3,68 Mio. € mehr erwarteten Wert, der größte Abstand unter den vier Presets.",
     "Breiter Streuungsfonds": "Viele kleine Tickets - der ganze Dealflow kostet 10,42 Mio. € bei 10 Mio. € Budget, es "
     "gibt kaum etwas auszuwählen; auch ohne Obergrenze verteilt sich das Geld auf alle 6 Sektoren.",
-    "Später-Phase-Fonds": "Spätphasen-Parameter: geringere Basis-Ausfallwahrscheinlichkeit, kleinere Homeruns - die "
-    "Renditen sind weniger schief verteilt als in den anderen Presets.",
+    "Später-Phase-Fonds": "Spätphasen-Parameter: geringere Basis-Ausfallwahrscheinlichkeit, kleinere Homeruns - über "
+    "den ganzen Dealflow ist die Standardabweichung der Deal-Multiples das 1,81-fache ihres Mittelwerts, in den anderen "
+    "Presets das 3,71- bis 3,91-fache.",
 }
 preset_cols = st.columns(len(C.PRESETS))
 for i, name in enumerate(C.PRESETS.keys()):
